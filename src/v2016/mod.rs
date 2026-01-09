@@ -156,7 +156,37 @@ const GEAR: [u64; 256] = [
 ];
 
 // Find the next chunk cut point in the source.
+// When the `simd` feature is enabled, this dispatches to SIMD-accelerated
+// implementations based on runtime CPU feature detection.
+#[cfg(feature = "simd")]
+#[inline]
 fn cut(
+    source: &[u8],
+    min_size: usize,
+    avg_size: usize,
+    max_size: usize,
+    mask_s: u64,
+    mask_l: u64,
+) -> (u64, usize) {
+    crate::simd::cut_v2016(source, min_size, avg_size, max_size, mask_s, mask_l, &GEAR)
+}
+
+// Scalar implementation used when SIMD feature is not enabled.
+#[cfg(not(feature = "simd"))]
+fn cut(
+    source: &[u8],
+    min_size: usize,
+    avg_size: usize,
+    max_size: usize,
+    mask_s: u64,
+    mask_l: u64,
+) -> (u64, usize) {
+    cut_scalar(source, min_size, avg_size, max_size, mask_s, mask_l)
+}
+
+// Scalar implementation of the cut function.
+#[cfg_attr(feature = "simd", allow(dead_code))]
+fn cut_scalar(
     source: &[u8],
     min_size: usize,
     avg_size: usize,

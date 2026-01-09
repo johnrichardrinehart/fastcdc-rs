@@ -295,8 +295,54 @@ pub fn cut(
 ///
 /// Find the next chunk cut point in the source using the given GEAR tables.
 ///
+/// When the `simd` feature is enabled, this dispatches to SIMD-accelerated
+/// implementations based on runtime CPU feature detection.
+///
 #[allow(clippy::too_many_arguments)]
+#[cfg(feature = "simd")]
 pub fn cut_gear(
+    source: &[u8],
+    min_size: usize,
+    avg_size: usize,
+    max_size: usize,
+    mask_s: u64,
+    mask_l: u64,
+    mask_s_ls: u64,
+    mask_l_ls: u64,
+    gear: &[u64; 256],
+    gear_ls: &[u64; 256],
+) -> (u64, usize) {
+    crate::simd::cut_v2020(
+        source, min_size, avg_size, max_size, mask_s, mask_l, mask_s_ls, mask_l_ls, gear, gear_ls,
+    )
+}
+
+///
+/// Find the next chunk cut point in the source using the given GEAR tables.
+///
+#[allow(clippy::too_many_arguments)]
+#[cfg(not(feature = "simd"))]
+pub fn cut_gear(
+    source: &[u8],
+    min_size: usize,
+    avg_size: usize,
+    max_size: usize,
+    mask_s: u64,
+    mask_l: u64,
+    mask_s_ls: u64,
+    mask_l_ls: u64,
+    gear: &[u64; 256],
+    gear_ls: &[u64; 256],
+) -> (u64, usize) {
+    cut_gear_scalar(
+        source, min_size, avg_size, max_size, mask_s, mask_l, mask_s_ls, mask_l_ls, gear, gear_ls,
+    )
+}
+
+/// Scalar implementation of the v2020 cut function.
+#[allow(clippy::too_many_arguments)]
+#[cfg_attr(feature = "simd", allow(dead_code))]
+fn cut_gear_scalar(
     source: &[u8],
     min_size: usize,
     avg_size: usize,

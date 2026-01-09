@@ -124,5 +124,7 @@
 //! non-streaming chunkers which read from a memory-mapped file.
 
 pub mod ronomon;
+#[cfg(feature = "simd")]
+pub mod simd;
 pub mod v2016;
 pub mod v2020;

@@ -18,6 +18,7 @@ features = ["futures"]
 
 [features]
 default = []
+simd = []  # Enable SIMD-accelerated chunking (AVX2/SSE2/NEON)
 tokio = ["dep:tokio", "tokio-stream", "async-stream"]
 futures = ["dep:futures"]
 
